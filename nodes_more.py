@@ -5,11 +5,12 @@ generation tool in the Magic Hour Python SDK (plus face detection).
 Voice nodes are included by default; set MAGIC_HOUR_DISABLE_VOICE_NODES=1 to hide them.
 """
 
+import json
 import os
 
 from . import helpers as h
 from .generic import (AUD, BOOL, COMBO, END, FLT, IMG, INT, START, STR, VID, Spec, make_node, window)
-from .nodes import I2V_MODELS
+from .nodes import FACE_MAPPINGS, I2V_MODELS, face_swap_source
 
 TD = h.typed_dict_options
 SIG = h.signature_options
@@ -106,8 +107,8 @@ def _body_swap(v, f, d):
 
 
 def _face_swap_photo(v, f, d):
-    return {"assets": {"target_file_path": f["target"], "source_file_path": f["source"],
-                       "face_swap_mode": "all-faces"}}
+    source = face_swap_source(v.get("face_mappings", "[]"), "source_file_path", f.get("source"))
+    return {"assets": {"target_file_path": f["target"], **source}}
 
 
 def _head_swap(v, f, d):
@@ -179,7 +180,10 @@ def _audio_to_video(v, f, d):
 
 def _subtitles(v, f, d):
     s, e = window(v, d, "video")
-    return {"assets": {"video_file_path": f["video"]}, "style": {"template": v["template"]},
+    style = {"template": v["template"]}
+    if custom_config := json.loads(_text(v, "custom_config") or "{}"):
+        style["custom_config"] = custom_config
+    return {"assets": {"video_file_path": f["video"]}, "style": style,
             "start_seconds": s, "end_seconds": e}
 
 
@@ -210,11 +214,18 @@ def _video_to_video(v, f, d):
 # --- audio outputs (voice nodes, opt-in) -------------------------------------
 
 def _voice_cloner(v, f, d):
-    return {"assets": {"audio_file_path": f["audio"]}, "style": {"prompt": v["prompt"]}}
+    return {"assets": {"audio_file_path": f["audio"]}, "style": _voice_style(v)}
 
 
 def _voice_generator(v, f, d):
-    return {"style": {"prompt": v["prompt"], "voice_name": v["voice_name"]}}
+    return {"style": {**_voice_style(v), "voice_name": v["voice_name"]}}
+
+
+def _voice_style(v):
+    style = {"prompt": v["prompt"]}
+    _opt(style, "language", v.get("language"), skip=(None, "auto"))
+    _opt(style, "speed", v.get("speed"), skip=(None, 1.0))
+    return style
 
 
 # --- the table ---------------------------------------------------------------
@@ -264,8 +275,8 @@ SPECS = [
          "Place a person from one photo into another scene. Use only photos you have the right to use.",
          {"person": IMG(), "scene": IMG(), "resolution": COMBO(["640px", "1k", "2k", "4k"], "640px")}, _body_swap),
     Spec("MagicHourFaceSwapPhoto", "Magic Hour: Face Swap (Photo)", "face_swap_photo", "image",
-         "Swap the faces in a target photo with the face from a source photo. Use only faces you have the right to use.",
-         {"target": IMG(), "source": IMG()}, _face_swap_photo),
+         "Swap all or selected faces in a target photo. Use only faces you have the right to use.",
+         {"target": IMG()}, _face_swap_photo, {"source": IMG(), "face_mappings": FACE_MAPPINGS}),
     Spec("MagicHourHeadSwap", "Magic Hour: Head Swap", "head_swap", "image",
          "Put one person's head on another's body. Use only photos you have the right to use.",
          {"body": IMG(), "head": IMG(), "max_resolution": INT(0, 0, 2048, 64, "0 = your plan's maximum")}, _head_swap),
@@ -299,7 +310,8 @@ SPECS = [
     Spec("MagicHourAutoSubtitles", "Magic Hour: Auto Subtitle Generator", "auto_subtitle_generator", "video",
          "Add subtitles to a video.",
          {"video": VID(), "template": COMBO(["cinematic", "highlight", "karaoke", "minimalist"], "highlight"),
-          "start_seconds": START(), "end_seconds": END()}, _subtitles),
+          "start_seconds": START(), "end_seconds": END()}, _subtitles,
+         {"custom_config": STR("{}", True, 'JSON style overrides, e.g. {"font":"Noto Sans","text_color":"#FFFFFF"}.')}),
     Spec("MagicHourLipSync", "Magic Hour: Lip Sync", "lip_sync", "video",
          "Sync a video's mouth movement to an audio track (max 60s window). Use only footage you have the right to use.",
          {"video": VID(), "audio": AUD(), "generation_mode": COMBO(["standard", "lite", "pro"], "standard"),
@@ -322,15 +334,20 @@ SPECS = [
          send_name=False),
 ]
 
+VOICE_CONTROLS = {
+    "language": COMBO(TD("V1AiVoiceGeneratorCreateBodyStyle", "language", ["auto"]), "auto"),
+    "speed": FLT(1.0, 0.75, 1.3, 0.01),
+}
+
 VOICE_SPECS = [
     Spec("MagicHourVoiceGenerator", "Magic Hour: AI Voice Generator", "ai_voice_generator", "audio",
          "Generate speech from text in a chosen voice.",
          {"prompt": STR("", True),
           "voice_name": COMBO(TD("V1AiVoiceGeneratorCreateBodyStyle", "voice_name", ["Aang (Avatar)"]))},
-         _voice_generator),
+         _voice_generator, VOICE_CONTROLS),
     Spec("MagicHourVoiceCloner", "Magic Hour: AI Voice Cloner", "ai_voice_cloner", "audio",
          "Speak text in the voice of a reference audio clip. Only use voices you have the right to use.",
-         {"audio": AUD(), "prompt": STR("", True)}, _voice_cloner),
+         {"audio": AUD(), "prompt": STR("", True)}, _voice_cloner, VOICE_CONTROLS),
 ]
 
 if os.environ.get("MAGIC_HOUR_DISABLE_VOICE_NODES") != "1":
