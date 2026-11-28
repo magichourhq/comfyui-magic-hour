@@ -34,11 +34,15 @@ def get_api_key():
 
 
 def make_client():
+    import httpx
     from magic_hour import Client
 
     # The SDK polls every 0.5s by default; 3s is plenty for minutes-long jobs.
     os.environ.setdefault("MAGIC_HOUR_POLL_INTERVAL", "3")
-    return Client(token=get_api_key(), timeout=120)
+    return Client(
+        token=get_api_key(),
+        httpx_client=httpx.Client(timeout=120, headers={"X-MagicHour-Source": "comfyui"}),
+    )
 
 
 def temp_path(suffix):
