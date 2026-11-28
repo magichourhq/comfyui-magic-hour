@@ -142,8 +142,9 @@ class T(unittest.TestCase):
 
     def test_image_editor_multi_image(self):
         spec = next(s for s in more.SPECS if s.resource == "ai_image_editor")
-        self.assertEqual(len(self.run_spec(spec, drop=("image_3",))["assets"]["image_file_paths"]), 2)
-        self.assertIn("image_file_path", self.run_spec(spec, drop=("image_2", "image_3"))["assets"])
+        optional_images = tuple(spec.optional)
+        self.assertEqual(len(self.run_spec(spec, drop=optional_images[1:])["assets"]["image_file_paths"]), 2)
+        self.assertIn("image_file_path", self.run_spec(spec, drop=optional_images)["assets"])
 
     def test_animation_audio_source(self):
         spec = next(s for s in more.SPECS if s.resource == "animation")

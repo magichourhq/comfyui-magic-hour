@@ -18,6 +18,7 @@ RES_VIDEO = ["720p", "480p", "1080p"]
 RES_IMAGE = ["auto", "640px", "1k", "2k", "4k"]
 ASPECT_IMAGE = ["auto", "1:1", "16:9", "9:16", "4:3", "3:2", "2:3", "4:5"]
 FREE_TIP = "Free plan tip: model flux-2-klein with resolution 640px."
+EDITOR_IMAGES = ("image", *(f"image_{i}" for i in range(2, 11)))
 
 
 def _opt(d, key, value, skip=("", None)):
@@ -64,7 +65,7 @@ def _headshot(v, f, d):
 
 
 def _image_editor(v, f, d):
-    paths = [f[k] for k in ("image", "image_2", "image_3") if k in f]
+    paths = [f[k] for k in EDITOR_IMAGES if k in f]
     assets = {"image_file_paths": paths} if len(paths) > 1 else {"image_file_path": paths[0]}
     kw = {"assets": assets, "style": {"prompt": v["prompt"]}, "image_count": float(v["image_count"]),
           "aspect_ratio": v["aspect_ratio"]}
@@ -241,12 +242,12 @@ SPECS = [
          "Edit one or more images with a text prompt. " + FREE_TIP,
          {"image": IMG(), "prompt": STR("", True), "model": COMBO(_img_models, "default"),
           "aspect_ratio": COMBO(ASPECT_IMAGE, "auto"), "resolution": COMBO(RES_IMAGE, "auto"),
-          "image_count": INT(1, 1, 4)}, _image_editor, {"image_2": IMG(), "image_3": IMG()}),
+          "image_count": COMBO([1, 4, 9, 16])}, _image_editor, {key: IMG() for key in EDITOR_IMAGES[1:]}),
     Spec("MagicHourImageGenerator", "Magic Hour: AI Image Generator", "ai_image_generator", "image",
          "Generate images from a text prompt. " + FREE_TIP,
          {"prompt": STR("", True), "model": COMBO(_gen_models, "default"),
           "aspect_ratio": COMBO(["1:1", "16:9", "9:16"], "1:1"), "resolution": COMBO(RES_IMAGE, "auto"),
-          "image_count": INT(1, 1, 4)}, _image_generator),
+          "image_count": INT(1, 1, 16)}, _image_generator),
     Spec("MagicHourUpscaler", "Magic Hour: AI Image Upscaler", "ai_image_upscaler", "image",
          "Upscale an image 2x or 4x.",
          {"image": IMG(), "scale_factor": COMBO(["2x", "4x"], "2x"),
