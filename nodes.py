@@ -12,10 +12,11 @@ VIDEO_OUTPUTS = ("VIDEO", "STRING", "INT")
 VIDEO_OUTPUT_NAMES = ("video", "video_path", "credits_charged")
 
 I2V_MODELS = [
-    "default", "kling-3.0", "kling-2.6", "kling-2.5", "ltx-2.5", "ltx-2.3", "ltx-2",
-    "seedance-2.5", "seedance-2.0", "seedance-2.0-mini", "seedance-1.5", "seedance",
-    "veo3.1", "veo3.1-lite", "sora-2", "wan-3.0", "wan-2.2", "minimax-h3",
-    "gemini-omni-1.1", "kling-1.6",
+    "default", "gemini-omni-1.1", "gemini-omni-1.2", "kling-1.6", "kling-2.5",
+    "kling-2.5-audio", "kling-2.6", "kling-3.0", "kling-4.0", "ltx-2",
+    "ltx-2.3", "ltx-2.5", "minimax-h3", "seedance", "seedance-1.5",
+    "seedance-2.0", "seedance-2.0-fast", "seedance-2.0-mini", "seedance-2.5", "sora-2",
+    "veo3.1", "veo3.1-audio", "veo3.1-lite", "wan-2.2", "wan-3.0",
 ]
 
 
@@ -29,11 +30,15 @@ class MagicHourImageToVideo:
         return {
             "required": {
                 "image": ("IMAGE",),
-                "duration_seconds": ("FLOAT", {"default": 5.0, "min": 1.0, "max": 30.0, "step": 0.5}),
+                "duration_seconds": ("FLOAT", {"default": 5.0, "min": 1.0, "max": 60.0, "step": 0.5}),
                 "model": (I2V_MODELS, {"default": "default"}),
-                "resolution": (["720p", "480p", "1080p", "4k"], {"default": "720p"}),
+                "resolution": (["4k", "1080p", "720p", "480p", "360p"], {"default": "720p"}),
                 "prompt": ("STRING", {"multiline": True, "default": ""}),
-            }
+            },
+            "optional": {
+                "end_image": ("IMAGE",),
+                "audio": (["default", "on", "off"], {"default": "default"}),
+            },
         }
 
     RETURN_TYPES = VIDEO_OUTPUTS
@@ -42,9 +47,10 @@ class MagicHourImageToVideo:
     CATEGORY = CATEGORY
     DESCRIPTION = "Animate an image into a video with Magic Hour. Costs Magic Hour credits."
 
-    def run(self, image, duration_seconds, model, resolution, prompt):
+    def run(self, image, duration_seconds, model, resolution, prompt, end_image=None, audio="default"):
         client = h.make_client()
         img = h.image_to_png(image)
+        last = None
         try:
             kwargs = dict(
                 assets={"image_file_path": img},
@@ -59,9 +65,14 @@ class MagicHourImageToVideo:
                 kwargs["model"] = model
             if prompt.strip():
                 kwargs["style"] = {"prompt": prompt.strip()}
+            if end_image is not None:
+                last = h.image_to_png(end_image)
+                kwargs["assets"]["end_image_file_path"] = h.call(client.v1.files.upload_file, file=last)
+            if audio != "default":
+                kwargs["audio"] = audio == "on"
             path, credits = h.finish(h.call(client.v1.image_to_video.generate, **kwargs))
         finally:
-            h.cleanup(img)
+            h.cleanup(img, last)
         return _result(path, credits)
 
 

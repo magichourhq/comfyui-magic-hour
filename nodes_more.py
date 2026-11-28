@@ -5,6 +5,7 @@ generation tool in the Magic Hour Python SDK (plus face detection).
 Voice nodes are included by default; set MAGIC_HOUR_DISABLE_VOICE_NODES=1 to hide them.
 """
 
+import json
 import os
 
 from . import helpers as h
@@ -14,16 +15,22 @@ from .nodes import I2V_MODELS
 TD = h.typed_dict_options
 SIG = h.signature_options
 
-RES_VIDEO = ["720p", "480p", "1080p"]
-RES_IMAGE = ["auto", "640px", "1k", "2k", "4k"]
+RES_VIDEO = ["1080p", "720p", "480p"]
+VIDEO_RESOLUTIONS = ["4k", *RES_VIDEO, "360p"]
+RES_IMAGE = ["auto", "4k", "2k", "1k", "640px"]
 ASPECT_IMAGE = ["auto", "1:1", "16:9", "9:16", "4:3", "3:2", "2:3", "4:5"]
 FREE_TIP = "Free plan tip: model flux-2-klein with resolution 640px."
+EDITOR_IMAGES = ("image", *(f"image_{i}" for i in range(2, 11)))
 
 
 def _opt(d, key, value, skip=("", None)):
     """Add key to dict d unless value is empty."""
     if value not in skip:
         d[key] = value
+
+
+def _model_combo(options):
+    return COMBO(["default", *sorted(set(options) - {"default"}, key=str.casefold)], "default")
 
 
 def _text(v, key):
@@ -64,7 +71,7 @@ def _headshot(v, f, d):
 
 
 def _image_editor(v, f, d):
-    paths = [f[k] for k in ("image", "image_2", "image_3") if k in f]
+    paths = [f[k] for k in EDITOR_IMAGES if k in f]
     assets = {"image_file_paths": paths} if len(paths) > 1 else {"image_file_path": paths[0]}
     kw = {"assets": assets, "style": {"prompt": v["prompt"]}, "image_count": float(v["image_count"]),
           "aspect_ratio": v["aspect_ratio"]}
@@ -143,6 +150,8 @@ def _video_editor(v, f, d):
           "start_seconds": s, "end_seconds": e, "resolution": v["resolution"]}
     if v["model"] != "default":
         kw["model"] = v["model"]
+    if references := json.loads(_text(v, "references") or "[]"):
+        kw["references"] = references
     return kw
 
 
@@ -194,6 +203,8 @@ def _text_to_video(v, f, d):
           "aspect_ratio": v["aspect_ratio"], "resolution": v["resolution"], "audio": bool(v["audio"])}
     if v["model"] != "default":
         kw["model"] = v["model"]
+    if references := json.loads(_text(v, "references") or "[]"):
+        kw["references"] = references
     return kw
 
 
@@ -222,6 +233,7 @@ def _voice_generator(v, f, d):
 _face_sliders = {k: FLT(0, -100, 100, 5) for k in FACE_SLIDERS}
 _img_models = SIG("ai_image_editor", "model", ["default"])
 _gen_models = SIG("ai_image_generator", "model", ["default"])
+REFERENCES = STR("[]", True, 'JSON array of named media, e.g. [{"name":"hero","file_path":"https://example.com/hero.png"}]. Use @hero in the prompt.')
 
 SPECS = [
     Spec("MagicHourClothesChanger", "Magic Hour: AI Clothes Changer", "ai_clothes_changer", "image",
@@ -239,14 +251,14 @@ SPECS = [
          {"image": IMG()}, _headshot, {"prompt": STR("", True)}),
     Spec("MagicHourImageEditor", "Magic Hour: AI Image Editor", "ai_image_editor", "image",
          "Edit one or more images with a text prompt. " + FREE_TIP,
-         {"image": IMG(), "prompt": STR("", True), "model": COMBO(_img_models, "default"),
+         {"image": IMG(), "prompt": STR("", True), "model": _model_combo(_img_models),
           "aspect_ratio": COMBO(ASPECT_IMAGE, "auto"), "resolution": COMBO(RES_IMAGE, "auto"),
-          "image_count": INT(1, 1, 4)}, _image_editor, {"image_2": IMG(), "image_3": IMG()}),
+          "image_count": COMBO([1, 4, 9, 16])}, _image_editor, {key: IMG() for key in EDITOR_IMAGES[1:]}),
     Spec("MagicHourImageGenerator", "Magic Hour: AI Image Generator", "ai_image_generator", "image",
          "Generate images from a text prompt. " + FREE_TIP,
-         {"prompt": STR("", True), "model": COMBO(_gen_models, "default"),
+         {"prompt": STR("", True), "model": _model_combo(_gen_models),
           "aspect_ratio": COMBO(["1:1", "16:9", "9:16"], "1:1"), "resolution": COMBO(RES_IMAGE, "auto"),
-          "image_count": INT(1, 1, 4)}, _image_generator),
+          "image_count": INT(1, 1, 16)}, _image_generator),
     Spec("MagicHourUpscaler", "Magic Hour: AI Image Upscaler", "ai_image_upscaler", "image",
          "Upscale an image 2x or 4x.",
          {"image": IMG(), "scale_factor": COMBO(["2x", "4x"], "2x"),
@@ -262,7 +274,7 @@ SPECS = [
          {"content": STR("https://", False), "art_style": STR("", True)}, _qr),
     Spec("MagicHourBodySwap", "Magic Hour: Body Swap", "body_swap", "image",
          "Place a person from one photo into another scene. Use only photos you have the right to use.",
-         {"person": IMG(), "scene": IMG(), "resolution": COMBO(["640px", "1k", "2k", "4k"], "640px")}, _body_swap),
+         {"person": IMG(), "scene": IMG(), "resolution": COMBO(RES_IMAGE[1:], "640px")}, _body_swap),
     Spec("MagicHourFaceSwapPhoto", "Magic Hour: Face Swap (Photo)", "face_swap_photo", "image",
          "Swap the faces in a target photo with the face from a source photo. Use only faces you have the right to use.",
          {"target": IMG(), "source": IMG()}, _face_swap_photo),
@@ -277,8 +289,9 @@ SPECS = [
     Spec("MagicHourVideoEditor", "Magic Hour: AI Video Editor", "ai_video_editor", "video",
          "Edit a video with a text prompt.",
          {"video": VID(), "prompt": STR("", True),
-          "model": COMBO(["default"] + SIG("ai_video_editor", "model", []), "default"),
-          "resolution": COMBO(RES_VIDEO, "720p"), "start_seconds": START(), "end_seconds": END()}, _video_editor),
+          "model": _model_combo(SIG("ai_video_editor", "model", [])),
+          "resolution": COMBO(VIDEO_RESOLUTIONS, "720p"), "start_seconds": START(), "end_seconds": END()},
+         _video_editor, {"references": REFERENCES}),
     Spec("MagicHourVideoTranslator", "Magic Hour: AI Video Translator", "ai_video_translator", "video",
          "Translate a video's speech into another language.",
          {"video": VID(), "target_language": COMBO(SIG("ai_video_translator", "target_language", ["English"]), "English"),
@@ -306,13 +319,14 @@ SPECS = [
           "start_seconds": START(), "end_seconds": END()}, _lip_sync),
     Spec("MagicHourTextToVideo", "Magic Hour: Text to Video", "text_to_video", "video",
          "Generate a video from a text prompt.",
-         {"prompt": STR("", True), "duration_seconds": FLT(5.0, 1.0, 30.0, 0.5), "model": COMBO(I2V_MODELS, "default"),
-          "resolution": COMBO(["720p", "480p", "1080p", "4k"], "720p"),
-          "aspect_ratio": COMBO(["16:9", "9:16", "1:1"], "16:9"), "audio": BOOL(False)}, _text_to_video),
+         {"prompt": STR("", True), "duration_seconds": FLT(5.0, 1.0, 60.0, 0.5), "model": COMBO(I2V_MODELS, "default"),
+          "resolution": COMBO(VIDEO_RESOLUTIONS, "720p"),
+          "aspect_ratio": COMBO(["16:9", "9:16", "1:1"], "16:9"), "audio": BOOL(False)},
+         _text_to_video, {"references": REFERENCES}),
     Spec("MagicHourVideoToVideo", "Magic Hour: Video to Video", "video_to_video", "video",
          "Restyle a video with an art style.",
          {"video": VID(), "art_style": COMBO(TD("V1VideoToVideoCreateBodyStyle", "art_style", ["3D Render"])),
-          "model": COMBO(TD("V1VideoToVideoCreateBodyStyle", "model", ["default"]), "default"),
+          "model": _model_combo(TD("V1VideoToVideoCreateBodyStyle", "model", [])),
           "prompt_type": COMBO(["default", "append_default", "custom"], "default"), "prompt": STR("", True),
           "version": COMBO(["default", "v1", "v2"], "default"), "fps_resolution": COMBO(["HALF", "FULL"], "HALF"),
           "start_seconds": START(), "end_seconds": END()}, _video_to_video),

@@ -16,7 +16,7 @@ Each node uploads its inputs, starts the job, waits for it to finish, downloads 
 
 ## Install
 
-**Comfy Registry:** [Magic Hour](https://registry.comfy.org/nodes/magic-hour) is published as `magic-hour` by `magichour`.
+**Comfy Registry:** In ComfyUI Manager, find [Magic Hour](https://registry.comfy.org/nodes/magic-hour) by `magichour` and select version `0.1.0`. With Comfy CLI, run `comfy node install magic-hour@0.1.0`.
 
 **Manual:**
 

@@ -1,11 +1,11 @@
 [project]
 name = "magic-hour"
 description = "Magic Hour AI image, video, and audio generation nodes for ComfyUI: image to video, face swap, talking photo, lip sync, upscaling, and more."
-version = "0.1.2"
+version = "0.2.0"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-dependencies = ["magic-hour>=0.87.1,<1"]
+dependencies = ["magic-hour>=0.104.0,<1"]
 # The nodes only call the Magic Hour API, so they run on any OS and need no GPU.
 classifiers = ["Operating System :: OS Independent"]
 
