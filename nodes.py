@@ -93,7 +93,7 @@ class MagicHourTalkingPhoto:
                 "prompt": ("STRING", {"multiline": True, "default": "",
                                       "tooltip": "Used in prompted mode and its legacy aliases"}),
             },
-            "optional": {"resolution": (["default", "480p", "720p"], {"default": "default"})},
+            "optional": {"resolution": (["default", "720p", "480p"], {"default": "default"})},
         }
 
     RETURN_TYPES = VIDEO_OUTPUTS
@@ -188,8 +188,8 @@ class MagicHourCharacterReplace:
                 "video": ("VIDEO",),
                 "character_image": ("IMAGE",),
                 "mode": (["replace", "animate"], {"default": "replace"}),
-                "model": (["wan-animate", "kling-3.0", "kling-4.0", "minimax-h3"], {"default": "wan-animate"}),
-                "resolution": (["720p", "480p", "1080p"], {"default": "720p"}),
+                "model": (["kling-3.0", "kling-4.0", "minimax-h3", "wan-animate"], {"default": "wan-animate"}),
+                "resolution": (["1080p", "720p", "480p"], {"default": "720p"}),
                 "start_seconds": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 3600.0, "step": 0.1}),
                 "end_seconds": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 3600.0, "step": 0.1,
                                           "tooltip": "0 = to the end of the video"}),
