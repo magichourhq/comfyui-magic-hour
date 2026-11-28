@@ -5,6 +5,7 @@ generation tool in the Magic Hour Python SDK (plus face detection).
 Voice nodes are included by default; set MAGIC_HOUR_DISABLE_VOICE_NODES=1 to hide them.
 """
 
+import json
 import os
 
 from . import helpers as h
@@ -143,6 +144,8 @@ def _video_editor(v, f, d):
           "start_seconds": s, "end_seconds": e, "resolution": v["resolution"]}
     if v["model"] != "default":
         kw["model"] = v["model"]
+    if references := json.loads(_text(v, "references") or "[]"):
+        kw["references"] = references
     return kw
 
 
@@ -194,6 +197,8 @@ def _text_to_video(v, f, d):
           "aspect_ratio": v["aspect_ratio"], "resolution": v["resolution"], "audio": bool(v["audio"])}
     if v["model"] != "default":
         kw["model"] = v["model"]
+    if references := json.loads(_text(v, "references") or "[]"):
+        kw["references"] = references
     return kw
 
 
@@ -222,6 +227,7 @@ def _voice_generator(v, f, d):
 _face_sliders = {k: FLT(0, -100, 100, 5) for k in FACE_SLIDERS}
 _img_models = SIG("ai_image_editor", "model", ["default"])
 _gen_models = SIG("ai_image_generator", "model", ["default"])
+REFERENCES = STR("[]", True, 'JSON array of named media, e.g. [{"name":"hero","file_path":"https://example.com/hero.png"}]. Use @hero in the prompt.')
 
 SPECS = [
     Spec("MagicHourClothesChanger", "Magic Hour: AI Clothes Changer", "ai_clothes_changer", "image",
@@ -278,7 +284,8 @@ SPECS = [
          "Edit a video with a text prompt.",
          {"video": VID(), "prompt": STR("", True),
           "model": COMBO(["default"] + SIG("ai_video_editor", "model", []), "default"),
-          "resolution": COMBO(RES_VIDEO, "720p"), "start_seconds": START(), "end_seconds": END()}, _video_editor),
+          "resolution": COMBO([*RES_VIDEO, "360p", "4k"], "720p"), "start_seconds": START(), "end_seconds": END()},
+         _video_editor, {"references": REFERENCES}),
     Spec("MagicHourVideoTranslator", "Magic Hour: AI Video Translator", "ai_video_translator", "video",
          "Translate a video's speech into another language.",
          {"video": VID(), "target_language": COMBO(SIG("ai_video_translator", "target_language", ["English"]), "English"),
@@ -306,9 +313,10 @@ SPECS = [
           "start_seconds": START(), "end_seconds": END()}, _lip_sync),
     Spec("MagicHourTextToVideo", "Magic Hour: Text to Video", "text_to_video", "video",
          "Generate a video from a text prompt.",
-         {"prompt": STR("", True), "duration_seconds": FLT(5.0, 1.0, 30.0, 0.5), "model": COMBO(I2V_MODELS, "default"),
-          "resolution": COMBO(["720p", "480p", "1080p", "4k"], "720p"),
-          "aspect_ratio": COMBO(["16:9", "9:16", "1:1"], "16:9"), "audio": BOOL(False)}, _text_to_video),
+         {"prompt": STR("", True), "duration_seconds": FLT(5.0, 1.0, 60.0, 0.5), "model": COMBO(I2V_MODELS, "default"),
+          "resolution": COMBO(["720p", "480p", "1080p", "4k", "360p"], "720p"),
+          "aspect_ratio": COMBO(["16:9", "9:16", "1:1"], "16:9"), "audio": BOOL(False)},
+         _text_to_video, {"references": REFERENCES}),
     Spec("MagicHourVideoToVideo", "Magic Hour: Video to Video", "video_to_video", "video",
          "Restyle a video with an art style.",
          {"video": VID(), "art_style": COMBO(TD("V1VideoToVideoCreateBodyStyle", "art_style", ["3D Render"])),
