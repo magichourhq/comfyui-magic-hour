@@ -12,11 +12,11 @@ VIDEO_OUTPUTS = ("VIDEO", "STRING", "INT")
 VIDEO_OUTPUT_NAMES = ("video", "video_path", "credits_charged")
 
 I2V_MODELS = [
-    "default", "kling-3.0", "kling-2.6", "kling-2.5", "ltx-2.5", "ltx-2.3", "ltx-2",
-    "seedance-2.5", "seedance-2.0", "seedance-2.0-mini", "seedance-1.5", "seedance",
-    "veo3.1", "veo3.1-lite", "sora-2", "wan-3.0", "wan-2.2", "minimax-h3",
-    "gemini-omni-1.1", "kling-1.6", "kling-4.0", "gemini-omni-1.2", "seedance-2.0-fast",
-    "kling-2.5-audio", "veo3.1-audio",
+    "default", "gemini-omni-1.1", "gemini-omni-1.2", "kling-1.6", "kling-2.5",
+    "kling-2.5-audio", "kling-2.6", "kling-3.0", "kling-4.0", "ltx-2",
+    "ltx-2.3", "ltx-2.5", "minimax-h3", "seedance", "seedance-1.5",
+    "seedance-2.0", "seedance-2.0-fast", "seedance-2.0-mini", "seedance-2.5", "sora-2",
+    "veo3.1", "veo3.1-audio", "veo3.1-lite", "wan-2.2", "wan-3.0",
 ]
 
 
@@ -32,7 +32,7 @@ class MagicHourImageToVideo:
                 "image": ("IMAGE",),
                 "duration_seconds": ("FLOAT", {"default": 5.0, "min": 1.0, "max": 60.0, "step": 0.5}),
                 "model": (I2V_MODELS, {"default": "default"}),
-                "resolution": (["720p", "480p", "1080p", "4k", "360p"], {"default": "720p"}),
+                "resolution": (["4k", "1080p", "720p", "480p", "360p"], {"default": "720p"}),
                 "prompt": ("STRING", {"multiline": True, "default": ""}),
             },
             "optional": {
