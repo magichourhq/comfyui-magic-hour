@@ -152,6 +152,20 @@ def _video_translator(v, f, d):
             "start_seconds": s, "end_seconds": e, "resolution": v["resolution"]}
 
 
+def _video_upscaler(v, f, d):
+    start, end = window(v, d, "video")
+    return {"assets": {"video_file_path": f["video"]}, "start_seconds": start,
+            "end_seconds": end, "resolution": v["resolution"]}
+
+
+def _ugc_ad(v, f, d):
+    kw = {"assets": {"image_file_path": f["image"]}, "script": _text(v, "script"),
+          "end_seconds": float(v["duration_seconds"])}
+    _opt(kw, "model", v["model"], skip=("default",))
+    _opt(kw, "resolution", v["resolution"], skip=("default",))
+    return kw
+
+
 def _animation(v, f, d):
     assets = {"audio_source": "file" if "audio" in f else "none"}
     if "audio" in f:
@@ -207,7 +221,14 @@ def _video_to_video(v, f, d):
             "start_seconds": s, "end_seconds": e, "fps_resolution": v["fps_resolution"]}
 
 
-# --- audio outputs (voice nodes, opt-in) -------------------------------------
+# --- audio outputs ----------------------------------------------------------
+
+
+def _music_generator(v, f, d):
+    style = {"prompt": _text(v, "prompt"), "instrumental": v["instrumental"]}
+    if not style["instrumental"]:
+        _opt(style, "lyrics", _text(v, "lyrics"))
+    return {"duration": int(v["duration_seconds"]), "style": style}
 
 def _voice_cloner(v, f, d):
     return {"assets": {"audio_file_path": f["audio"]}, "style": {"prompt": v["prompt"]}}
@@ -283,6 +304,16 @@ SPECS = [
          "Translate a video's speech into another language.",
          {"video": VID(), "target_language": COMBO(SIG("ai_video_translator", "target_language", ["English"]), "English"),
           "resolution": COMBO(RES_VIDEO, "720p"), "start_seconds": START(), "end_seconds": END()}, _video_translator),
+    Spec("MagicHourVideoUpscaler", "Magic Hour: AI Video Upscaler", "ai_video_upscaler", "video",
+         "Upscale a video while keeping its aspect ratio. Requires a paid plan.",
+         {"video": VID(), "resolution": COMBO(["720p", "1080p", "2k", "4k"], "1080p"),
+          "start_seconds": START(), "end_seconds": END()}, _video_upscaler),
+    Spec("MagicHourUgcAd", "Magic Hour: AI UGC Ad Generator", "ai_ugc_ad", "video",
+         "Animate a prepared image into a video that speaks your script.",
+         {"image": IMG(), "script": STR("", True),
+          "duration_seconds": INT(4, 1, 141, tooltip="Supported durations depend on the model and plan."),
+          "model": COMBO(["default", "kling-3.0", "ltx-2.5", "veo3.1"]),
+          "resolution": COMBO(["default", *RES_VIDEO])}, _ugc_ad, send_name=False),
     Spec("MagicHourAnimation", "Magic Hour: Animation", "animation", "video",
          "Create a stylized animation, optionally from an image and an audio track. Width/height are capped by your plan.",
          {"art_style": COMBO(TD("V1AnimationCreateBodyStyle", "art_style", ["3D Render"])),
@@ -320,6 +351,10 @@ SPECS = [
          "Detect faces in an image. Returns the API's JSON result as text.",
          {"image": IMG(), "confidence_score": FLT(0.0, 0.0, 1.0, 0.05, "0 = API default")}, _face_detection,
          send_name=False),
+    Spec("MagicHourMusicGenerator", "Magic Hour: AI Music Generator", "ai_music_generator", "audio",
+         "Generate music from a prompt, with optional lyrics or as an instrumental.",
+         {"prompt": STR("", True), "duration_seconds": INT(30, 15, 300), "instrumental": BOOL(False)},
+         _music_generator, {"lyrics": STR("", True)}),
 ]
 
 VOICE_SPECS = [

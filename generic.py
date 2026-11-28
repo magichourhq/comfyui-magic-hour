@@ -32,7 +32,7 @@ class Spec:
     required: Dict[str, tuple]
     build: Callable  # build(v, files, durations) -> generate() kwargs
     optional: Dict[str, tuple] = field(default_factory=dict)
-    send_name: bool = True  # face_detection.generate() has no `name` parameter
+    send_name: bool = True  # Some SDK methods have no `name` parameter.
 
 
 # --- input declaration helpers (return ComfyUI input tuples) ---------------

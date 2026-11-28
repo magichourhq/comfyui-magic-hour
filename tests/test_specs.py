@@ -112,7 +112,7 @@ class T(unittest.TestCase):
         return rec.kwargs
 
     def test_all_specs_match_real_sdk(self):
-        self.assertEqual(len(ALL_SPECS), 25)
+        self.assertEqual(len(ALL_SPECS), 28)
         for spec in ALL_SPECS:
             with self.subTest(spec.key):
                 kw = self.run_spec(spec)

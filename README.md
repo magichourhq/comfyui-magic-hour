@@ -2,15 +2,15 @@
 
 Custom nodes that run [Magic Hour](https://magichour.ai) generation tools inside a ComfyUI workflow, so you don't have to leave your graph or write API calls.
 
-**Video** (return a `VIDEO`): Image to Video, Text to Video, Video to Video, Talking Photo, Lip Sync, Face Swap (Video), Character Replace, AI Video Editor, AI Video Translator, Audio to Video, Animation, Auto Subtitle Generator.
+**Video** (return a `VIDEO`): Image to Video, Text to Video, Video to Video, Talking Photo, Lip Sync, Face Swap (Video), Character Replace, AI Video Editor, AI Video Translator, AI Video Upscaler, AI UGC Ad Generator, Audio to Video, Animation, Auto Subtitle Generator.
 
 **Image** (return an `IMAGE`): AI Image Generator, AI Image Editor, AI Image Upscaler, AI Headshot Generator, AI Clothes Changer, AI Face Editor, Face Swap (Photo), Head Swap, Body Swap, Background Remover, Photo Colorizer, AI Meme Generator, AI QR Code Generator, AI GIF Generator (frames).
 
 **Other:** Face Detection (returns the API's JSON as text).
 
-**Voice** (return `AUDIO`): AI Voice Generator and AI Voice Cloner. Set `MAGIC_HOUR_DISABLE_VOICE_NODES=1` before starting ComfyUI to hide them. Only clone voices you have the right to use.
+**Audio** (return `AUDIO`): AI Music Generator, AI Voice Generator, and AI Voice Cloner. Set `MAGIC_HOUR_DISABLE_VOICE_NODES=1` before starting ComfyUI to hide the voice nodes. Only clone voices you have the right to use.
 
-That is 29 tools in total, the same set as the Magic Hour Python SDK. Long option lists (art styles, voices, meme templates, languages) are read from the installed SDK, so they stay in sync with the API.
+That is 32 tools in total. Long option lists (art styles, voices, meme templates, languages) are read from the installed SDK.
 
 Each node uploads its inputs, starts the job, waits for it to finish, downloads the result into `ComfyUI/output/magic_hour/`, and returns it with the saved file path and the credits charged.
 
