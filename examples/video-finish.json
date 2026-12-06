@@ -1,0 +1,196 @@
+{
+  "id": "453c8d58-6310-58ae-95ac-711c5ed3a8a8",
+  "revision": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadVideo",
+      "pos": [
+        40,
+        0
+      ],
+      "size": [
+        310,
+        210
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "title": "Owned product video"
+    },
+    {
+      "id": 3,
+      "type": "MagicHourVideoEditor",
+      "pos": [
+        430,
+        50
+      ],
+      "size": [
+        310,
+        210
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "credits_charged",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MagicHourVideoEditor"
+      },
+      "widgets_values": [
+        "Keep the product unchanged. Replace only the background with a warm neutral studio. Preserve the original camera motion.",
+        "default",
+        "720p",
+        0.0,
+        5.0
+      ],
+      "title": "PAID: enable only after checking credits"
+    },
+    {
+      "id": 4,
+      "type": "SaveVideo",
+      "pos": [
+        830,
+        50
+      ],
+      "size": [
+        310,
+        210
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "MagicHour/video-finish",
+        "auto",
+        "auto"
+      ],
+      "title": "Save a local file; no new generation"
+    },
+    {
+      "id": 5,
+      "type": "Note",
+      "pos": [
+        430,
+        420
+      ],
+      "size": [
+        310,
+        210
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "PAID NODE IS DISABLED. Right-click paid node > Mode > Always only when ready. Check current API pricing and supported model settings first. Queue once. On interruption, inspect existing projects and local output before retrying: this node pack has no project-resume node."
+      ],
+      "title": "Before Queue"
+    }
+  ],
+  "links": [
+    {
+      "id": 1,
+      "origin_id": 1,
+      "origin_slot": 0,
+      "target_id": 3,
+      "target_slot": 0,
+      "type": "VIDEO"
+    },
+    {
+      "id": 2,
+      "origin_id": 3,
+      "origin_slot": 0,
+      "target_id": 4,
+      "target_slot": 0,
+      "type": "VIDEO"
+    }
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.8,
+      "offset": [
+        20,
+        20
+      ]
+    },
+    "magic_hour": {
+      "workflow_id": "video-finish",
+      "workflow_version": "1",
+      "title": "Make one bounded edit to existing product footage",
+      "package_version": "0.1.0",
+      "paid_node_disabled": true,
+      "validation": "schema and source contracts only; native host execution and generated output quality pending"
+    }
+  },
+  "version": 1,
+  "state": {
+    "lastGroupId": 0,
+    "lastNodeId": 5,
+    "lastLinkId": 2,
+    "lastRerouteId": 0
+  }
+}

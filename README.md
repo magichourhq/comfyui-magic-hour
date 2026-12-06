@@ -49,6 +49,10 @@ Use the swap, clothes changer, face editor, lip sync, and voice nodes only with 
 2. Connect them to **Magic Hour: Talking Photo**.
 3. Connect its `video` output to `Save Video` (or `Preview`).
 
+## Downloadable workflow starters
+
+[Open the commercial workflow pack](examples/README.md) for product heroes, voiceover updates, campaign face swap and video finishing. The included local image preview needs no API key; paid nodes start disabled. Review current credits and model settings before enabling them. Interrupted jobs require manual reconciliation before re-queuing.
+
 ## Troubleshooting
 
 - **"API key not found"**: set `MAGIC_HOUR_API_KEY` before launching ComfyUI, or create `api_key.txt`.

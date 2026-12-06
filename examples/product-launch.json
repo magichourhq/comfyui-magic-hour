@@ -1,0 +1,195 @@
+{
+  "id": "0e82497e-bc05-5d9a-8cf8-42c31a4031d4",
+  "revision": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        40,
+        0
+      ],
+      "size": [
+        310,
+        310
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "product-card.png"
+      ],
+      "title": "Owned product photo"
+    },
+    {
+      "id": 3,
+      "type": "MagicHourImageToVideo",
+      "pos": [
+        430,
+        50
+      ],
+      "size": [
+        310,
+        210
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "credits_charged",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MagicHourImageToVideo"
+      },
+      "widgets_values": [
+        5.0,
+        "default",
+        "720p",
+        "A restrained slow camera push toward the product. Keep its shape, packaging and colors stable. The background stays still. No added lettering."
+      ],
+      "title": "PAID: enable only after checking credits"
+    },
+    {
+      "id": 4,
+      "type": "SaveVideo",
+      "pos": [
+        830,
+        50
+      ],
+      "size": [
+        310,
+        210
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "MagicHour/product-launch",
+        "auto",
+        "auto"
+      ],
+      "title": "Save a local file; no new generation"
+    },
+    {
+      "id": 5,
+      "type": "Note",
+      "pos": [
+        430,
+        420
+      ],
+      "size": [
+        310,
+        210
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "PAID NODE IS DISABLED. Right-click paid node > Mode > Always only when ready. Check current API pricing and supported model settings first. Queue once. On interruption, inspect existing projects and local output before retrying: this node pack has no project-resume node."
+      ],
+      "title": "Before Queue"
+    }
+  ],
+  "links": [
+    {
+      "id": 1,
+      "origin_id": 1,
+      "origin_slot": 0,
+      "target_id": 3,
+      "target_slot": 0,
+      "type": "IMAGE"
+    },
+    {
+      "id": 2,
+      "origin_id": 3,
+      "origin_slot": 0,
+      "target_id": 4,
+      "target_slot": 0,
+      "type": "VIDEO"
+    }
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.8,
+      "offset": [
+        20,
+        20
+      ]
+    },
+    "magic_hour": {
+      "workflow_id": "product-launch",
+      "workflow_version": "1",
+      "title": "Product photo to a short website hero",
+      "package_version": "0.1.0",
+      "paid_node_disabled": true,
+      "validation": "schema and source contracts only; native host execution and generated output quality pending"
+    }
+  },
+  "version": 1,
+  "state": {
+    "lastGroupId": 0,
+    "lastNodeId": 5,
+    "lastLinkId": 2,
+    "lastRerouteId": 0
+  }
+}
