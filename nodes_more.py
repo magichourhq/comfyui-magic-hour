@@ -10,7 +10,7 @@ import os
 
 from . import helpers as h
 from .generic import (AUD, BOOL, COMBO, END, FLT, IMG, INT, START, STR, VID, Spec, make_node, window)
-from .nodes import I2V_MODELS
+from .nodes import VIDEO_MODEL_FALLBACK
 
 TD = h.typed_dict_options
 SIG = h.signature_options
@@ -233,6 +233,7 @@ def _voice_generator(v, f, d):
 _face_sliders = {k: FLT(0, -100, 100, 5) for k in FACE_SLIDERS}
 _img_models = SIG("ai_image_editor", "model", ["default"])
 _gen_models = SIG("ai_image_generator", "model", ["default"])
+_t2v_models = SIG("text_to_video", "model", VIDEO_MODEL_FALLBACK)
 REFERENCES = STR("[]", True, 'JSON array of named media, e.g. [{"name":"hero","file_path":"https://example.com/hero.png"}]. Use @hero in the prompt.')
 
 SPECS = [
@@ -319,7 +320,7 @@ SPECS = [
           "start_seconds": START(), "end_seconds": END()}, _lip_sync),
     Spec("MagicHourTextToVideo", "Magic Hour: Text to Video", "text_to_video", "video",
          "Generate a video from a text prompt.",
-         {"prompt": STR("", True), "duration_seconds": FLT(5.0, 1.0, 60.0, 0.5), "model": COMBO(I2V_MODELS, "default"),
+         {"prompt": STR("", True), "duration_seconds": FLT(5.0, 1.0, 60.0, 0.5), "model": COMBO(_t2v_models, "default"),
           "resolution": COMBO(VIDEO_RESOLUTIONS, "720p"),
           "aspect_ratio": COMBO(["16:9", "9:16", "1:1"], "16:9"), "audio": BOOL(False)},
          _text_to_video, {"references": REFERENCES}),
