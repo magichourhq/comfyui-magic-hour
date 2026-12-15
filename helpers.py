@@ -28,7 +28,7 @@ def get_api_key():
         raise RuntimeError(
             "Magic Hour API key not found. Set the MAGIC_HOUR_API_KEY environment "
             "variable before starting ComfyUI, or put the key in "
-            f"{KEY_FILE}. Create a key at https://magichour.ai/developer"
+            f"{KEY_FILE}. Create a key at https://magichour.ai/developer?tab=api-keys"
         )
     return key
 

@@ -30,7 +30,7 @@ Restart ComfyUI. The nodes appear under **Magic Hour** in the node menu. Require
 
 ## API key
 
-1. Create an API key at <https://magichour.ai/developer>.
+1. Create an API key at <https://magichour.ai/developer?tab=api-keys>.
 2. Give it to ComfyUI **before it starts**, using either:
    - an environment variable: `export MAGIC_HOUR_API_KEY=...`, or
    - a file named `api_key.txt` inside this folder containing only the key (it is git-ignored).
