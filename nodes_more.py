@@ -200,9 +200,11 @@ def _lip_sync(v, f, d):
 
 def _text_to_video(v, f, d):
     kw = {"style": {"prompt": v["prompt"]}, "end_seconds": float(v["duration_seconds"]),
-          "aspect_ratio": v["aspect_ratio"], "resolution": v["resolution"], "audio": bool(v["audio"])}
+          "aspect_ratio": v["aspect_ratio"], "audio": bool(v["audio"])}
     if v["model"] != "default":
         kw["model"] = v["model"]
+    if v["resolution"] != "auto":
+        kw["resolution"] = v["resolution"]
     if references := json.loads(_text(v, "references") or "[]"):
         kw["references"] = references
     return kw
@@ -321,7 +323,7 @@ SPECS = [
     Spec("MagicHourTextToVideo", "Magic Hour: Text to Video", "text_to_video", "video",
          "Generate a video from a text prompt.",
          {"prompt": STR("", True), "duration_seconds": FLT(5.0, 1.0, 60.0, 0.5), "model": COMBO(_t2v_models, "default"),
-          "resolution": COMBO(VIDEO_RESOLUTIONS, "720p"),
+          "resolution": COMBO(["auto", *VIDEO_RESOLUTIONS], "auto"),
           "aspect_ratio": COMBO(["16:9", "9:16", "1:1"], "16:9"), "audio": BOOL(False)},
          _text_to_video, {"references": REFERENCES}),
     Spec("MagicHourVideoToVideo", "Magic Hour: Video to Video", "video_to_video", "video",

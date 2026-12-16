@@ -33,7 +33,7 @@ class MagicHourImageToVideo:
                 "image": ("IMAGE",),
                 "duration_seconds": ("FLOAT", {"default": 5.0, "min": 1.0, "max": 60.0, "step": 0.5}),
                 "model": (I2V_MODELS, {"default": "default"}),
-                "resolution": (["4k", "1080p", "720p", "480p", "360p"], {"default": "720p"}),
+                "resolution": (["auto", "4k", "1080p", "720p", "480p", "360p"], {"default": "auto"}),
                 "prompt": ("STRING", {"multiline": True, "default": ""}),
             },
             "optional": {
@@ -56,7 +56,6 @@ class MagicHourImageToVideo:
             kwargs = dict(
                 assets={"image_file_path": img},
                 end_seconds=float(duration_seconds),
-                resolution=resolution,
                 name=f"comfyui-i2v-{h.stamp()}",
                 wait_for_completion=True,
                 download_outputs=True,
@@ -64,6 +63,8 @@ class MagicHourImageToVideo:
             )
             if model != "default":
                 kwargs["model"] = model
+            if resolution != "auto":
+                kwargs["resolution"] = resolution
             if prompt.strip():
                 kwargs["style"] = {"prompt": prompt.strip()}
             if end_image is not None:
