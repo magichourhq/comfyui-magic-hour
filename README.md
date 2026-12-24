@@ -30,7 +30,7 @@ Restart ComfyUI. The nodes appear under **Magic Hour** in the node menu. Require
 
 ## API key
 
-1. Create an API key at <https://magichour.ai/developer>.
+1. Create an API key at <https://magichour.ai/developer?tab=api-keys>.
 2. Give it to ComfyUI **before it starts**, using either:
    - an environment variable: `export MAGIC_HOUR_API_KEY=...`, or
    - a file named `api_key.txt` inside this folder containing only the key (it is git-ignored).
@@ -52,7 +52,7 @@ Use the swap, clothes changer, face editor, lip sync, and voice nodes only with 
 ## Troubleshooting
 
 - **"API key not found"**: set `MAGIC_HOUR_API_KEY` before launching ComfyUI, or create `api_key.txt`.
-- **401 Unauthorized**: the key is wrong or was deleted. Create a new one.
+- **401 Unauthorized**: check [API Keys](https://magichour.ai/developer?tab=api-keys) before replacing a key. A nonempty `MAGIC_HOUR_API_KEY` overrides `api_key.txt`. If you change the environment variable, restart ComfyUI.
 - **Not enough credits / plan limits**: the error message from Magic Hour is shown in the node. Some models and resolutions need a paid plan.
 - **Slow**: video generation takes from tens of seconds to several minutes. The node waits until it's done.
 

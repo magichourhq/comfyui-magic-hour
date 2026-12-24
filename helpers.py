@@ -11,6 +11,7 @@ import wave
 
 KEY_ENV = "MAGIC_HOUR_API_KEY"
 KEY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "api_key.txt")
+API_KEYS_URL = "https://magichour.ai/developer?tab=api-keys"
 MAX_AUDIO_SECONDS = 60.0
 
 
@@ -28,7 +29,7 @@ def get_api_key():
         raise RuntimeError(
             "Magic Hour API key not found. Set the MAGIC_HOUR_API_KEY environment "
             "variable before starting ComfyUI, or put the key in "
-            f"{KEY_FILE}. Create a key at https://magichour.ai/developer"
+            f"{KEY_FILE}. Create a key at {API_KEYS_URL}"
         )
     return key
 
@@ -172,7 +173,10 @@ def api_error_message(exc):
     status = resp.status_code
     hint = ""
     if status == 401:
-        hint = " Check that your API key is correct and was not deleted."
+        hint = (
+            " A nonempty MAGIC_HOUR_API_KEY overrides api_key.txt."
+            f" Check your key at {API_KEYS_URL}"
+        )
     elif status == 402:
         hint = " This setting or model needs a paid plan or more credits; try a lower resolution or check your balance at https://magichour.ai."
     elif status == 422:
