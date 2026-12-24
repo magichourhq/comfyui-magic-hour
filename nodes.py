@@ -11,13 +11,14 @@ CATEGORY = "Magic Hour"
 VIDEO_OUTPUTS = ("VIDEO", "STRING", "INT")
 VIDEO_OUTPUT_NAMES = ("video", "video_path", "credits_charged")
 
-I2V_MODELS = [
+VIDEO_MODEL_FALLBACK = [
     "default", "gemini-omni-1.1", "gemini-omni-1.2", "kling-1.6", "kling-2.5",
     "kling-2.5-audio", "kling-2.6", "kling-3.0", "kling-4.0", "ltx-2",
     "ltx-2.3", "ltx-2.5", "minimax-h3", "seedance", "seedance-1.5",
     "seedance-2.0", "seedance-2.0-fast", "seedance-2.0-mini", "seedance-2.5", "sora-2",
     "veo3.1", "veo3.1-audio", "veo3.1-lite", "wan-2.2", "wan-3.0",
 ]
+I2V_MODELS = h.signature_options("image_to_video", "model", VIDEO_MODEL_FALLBACK)
 
 
 def _result(path, credits):
@@ -32,7 +33,7 @@ class MagicHourImageToVideo:
                 "image": ("IMAGE",),
                 "duration_seconds": ("FLOAT", {"default": 5.0, "min": 1.0, "max": 60.0, "step": 0.5}),
                 "model": (I2V_MODELS, {"default": "default"}),
-                "resolution": (["4k", "1080p", "720p", "480p", "360p"], {"default": "720p"}),
+                "resolution": (["auto", "4k", "1080p", "720p", "480p", "360p"], {"default": "auto"}),
                 "prompt": ("STRING", {"multiline": True, "default": ""}),
             },
             "optional": {
@@ -55,7 +56,6 @@ class MagicHourImageToVideo:
             kwargs = dict(
                 assets={"image_file_path": img},
                 end_seconds=float(duration_seconds),
-                resolution=resolution,
                 name=f"comfyui-i2v-{h.stamp()}",
                 wait_for_completion=True,
                 download_outputs=True,
@@ -63,6 +63,8 @@ class MagicHourImageToVideo:
             )
             if model != "default":
                 kwargs["model"] = model
+            if resolution != "auto":
+                kwargs["resolution"] = resolution
             if prompt.strip():
                 kwargs["style"] = {"prompt": prompt.strip()}
             if end_image is not None:
