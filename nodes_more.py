@@ -20,6 +20,7 @@ VIDEO_RESOLUTIONS = ["4k", *RES_VIDEO, "360p"]
 RES_IMAGE = ["auto", "4k", "2k", "1k", "640px"]
 ASPECT_IMAGE = ["auto", "1:1", "16:9", "9:16", "4:3", "3:2", "2:3", "4:5"]
 FREE_TIP = "Free plan tip: model flux-2-klein with resolution 640px."
+REFERENCE_PREFIXES = ("https://", "http://", "api-assets/", "saved-items/")
 EDITOR_IMAGES = ("image", *(f"image_{i}" for i in range(2, 11)))
 
 
@@ -35,6 +36,18 @@ def _model_combo(options):
 
 def _text(v, key):
     return (v.get(key) or "").strip()
+
+
+def _references(v):
+    """Named media from the references field. Files on this computer are never accepted."""
+    references = json.loads(_text(v, "references") or "[]")
+    for ref in references:
+        if not str(ref.get("file_path", "")).startswith(REFERENCE_PREFIXES):
+            raise ValueError(
+                f"Reference '{ref.get('name', '')}' needs a public https:// link or a Magic Hour "
+                "api-assets/ or saved-items/ path. Files on this computer are not read."
+            )
+    return references
 
 
 # --- image outputs ----------------------------------------------------------
@@ -150,7 +163,7 @@ def _video_editor(v, f, d):
           "start_seconds": s, "end_seconds": e, "resolution": v["resolution"]}
     if v["model"] != "default":
         kw["model"] = v["model"]
-    if references := json.loads(_text(v, "references") or "[]"):
+    if references := _references(v):
         kw["references"] = references
     return kw
 
@@ -205,7 +218,7 @@ def _text_to_video(v, f, d):
         kw["model"] = v["model"]
     if v["resolution"] != "auto":
         kw["resolution"] = v["resolution"]
-    if references := json.loads(_text(v, "references") or "[]"):
+    if references := _references(v):
         kw["references"] = references
     return kw
 
