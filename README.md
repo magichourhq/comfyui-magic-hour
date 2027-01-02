@@ -58,10 +58,11 @@ Use the swap, clothes changer, face editor, lip sync, and voice nodes only with 
 
 ## Development
 
-Run the tests from the repository root in a Python 3.10+ virtual environment. The first command installs the SDK along with NumPy and Pillow, which ComfyUI normally provides.
+Run the tests from the repository root in a Python 3.10+ virtual environment. The `dev` group installs NumPy and Pillow, which ComfyUI normally provides. Dependency groups require pip 25.1 or newer.
 
 ```bash
-python -m pip install -r requirements.txt numpy pillow
+python -m pip install "pip>=25.1"
+python -m pip install -r requirements.txt --group dev
 python -m unittest discover tests   # mocked, spends no credits
 ```
 

@@ -13,6 +13,9 @@ classifiers = ["Operating System :: OS Independent"]
 Repository = "https://github.com/magichourhq/comfyui-magic-hour"
 Documentation = "https://docs.magichour.ai"
 
+[dependency-groups]
+dev = ["numpy", "pillow"]
+
 [tool.comfy]
 PublisherId = "magichour"
 DisplayName = "Magic Hour"
